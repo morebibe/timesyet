@@ -20,7 +20,8 @@ input{width:100%;padding:10px;font-size:16px;border:1px solid #cbd5e1;border-rad
 .badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700;background:#e0f2fe;color:#0369a1}.badge.sab{background:#fef3c7;color:#b45309}.badge.dom{background:#fee2e2;color:#b91c1c}
 .btn{padding:12px 16px;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:16px;font-weight:700;margin-top:12px}.btn.g{background:#e2e8f0;color:#0f172a;font-weight:500}.full{width:100%}
 .prev{text-align:center;margin-top:10px;font-size:15px;color:#334155}
-.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tot>div{background:#f0fdfa;border-radius:10px;padding:10px}.tot small{color:#475569}.tot .e{font-size:20px;font-weight:800;color:#0f766e}.tot .n{font-size:13.5px;font-weight:700;color:#115e59;margin-top:2px}.tot .l{font-size:12.5px;color:#334155;line-height:1.5}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tot>div{background:#f0fdfa;border-radius:10px;padding:10px}.tot small{color:#475569}.tot .e{font-size:20px;font-weight:800;color:#0f766e}.tot .h{font-size:22px;font-weight:800;color:#0f766e}.tot .n{font-size:13.5px;font-weight:700;color:#115e59;margin-top:2px}.tot .l{font-size:12.5px;color:#334155;line-height:1.5;margin-top:6px}
+.tot.wide{grid-template-columns:1fr;margin-top:8px}.tot .meta{font-size:12.5px;color:#475569;margin-top:4px}
 .day{font-weight:700;color:#0f766e;margin-top:10px;font-size:14px}.ent{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding:8px 0}
 .ent small{color:#64748b}.ent button{background:none;border:0;font-size:18px;padding:4px 6px}
 .rates{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}details summary{font-weight:700;cursor:pointer}
@@ -41,7 +42,8 @@ input{width:100%;padding:10px;font-size:16px;border:1px solid #cbd5e1;border-rad
 <div class="prev" id="prev"></div>
 <button class="btn full" id="save">I-save</button><button class="btn g full" id="cancel" style="display:none">Kanselahin</button>
 </div>
-<div class="card"><h3>Kabuuan</h3><div class="tot"><div><small>Linggong ito</small><div class="e" id="we"></div><div class="n" id="wn"></div><div class="l" id="wl"></div></div><div><small>Buwang ito</small><div class="e" id="me"></div><div class="n" id="mn"></div><div class="l" id="ml"></div></div></div></div>
+<div class="card"><h3>Kabuuan</h3><div class="tot"><div><small>Linggong ito</small><div class="e" id="we"></div><div class="n" id="wn"></div><div class="l" id="wl"></div></div><div><small>Buwang ito</small><div class="e" id="me"></div><div class="n" id="mn"></div><div class="l" id="ml"></div></div></div>
+<div class="tot wide"><div><small id="lmlab">Nakaraang buwan</small><div class="h" id="lh"></div><div class="meta" id="lmeta"></div><div class="e" id="le"></div><div class="n" id="ln"></div><div class="l" id="ll"></div></div></div></div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Listahan</h3><button class="btn g" id="csv" style="margin:0">⬇ CSV</button></div><div id="list"></div></div>
 <div class="card"><details id="set"><summary>⚙️ Settings: bayad kada oras (€)</summary><div class="rates">
 <div><label>Normal (Lun–Biy)</label><input data-r="normal" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="hal. 10,622"></div>
@@ -94,13 +96,21 @@ $('dtype').textContent=!valid?'Petsa':(t=='wk'?DN[dow(d)]+' · Weekday':DN[dow(d
 const rateHint=ratesSet()?'':` · <span style="color:#b45309">Itakda ang rates sa Settings</span>`;
 const pv=calc({date:d,n:F.n,o:F.o}),sn=showNetto();
 $('prev').innerHTML=!valid?'Pumili ng wastong petsa.':`Kabuuan: <b>${fh(F.n+F.o)}</b> ${we?'(OT '+TL[t]+')':`(${fh(F.n)} normal + ${fh(F.o)} OT)`}<br>${sn?`Lordo <b>${fe(pv.eur)}</b> · ≈Netto <b>${fe(pv.netto)}</b>`:`<b>${fe(pv.eur)}</b>`}${rateHint}`}
-function sum(list){const s={n:0,wk:0,sab:0,dom:0,eur:0,netto:0};list.forEach(e=>{const c=calc(e);s.eur+=c.eur;s.netto+=c.netto;s.n+=e.n;s[c.t]+=e.o});return s}
-const sl=s=>`Normal ${fh(s.n)}<br>OT Lun–Biy ${fh(s.wk)}<br>OT Sabado ${fh(s.sab)}<br>OT Linggo ${fh(s.dom)}<br><b>Kabuuan ${fh(s.n+s.wk+s.sab+s.dom)}</b>`;
-function render(){const td=todayRome();$('today').textContent=DN[dow(td)]+', '+dmy(td);
-const w=sum(S.e.filter(e=>weekStart(e.date)==weekStart(td))),m=sum(S.e.filter(e=>e.date.slice(0,7)==td.slice(0,7))),sn=showNetto();
+function sum(list){const s={n:0,wk:0,sab:0,dom:0,eur:0,netto:0,days:new Set(),entries:0};list.forEach(e=>{const c=calc(e);s.eur+=c.eur;s.netto+=c.netto;s.n+=e.n;s[c.t]+=e.o;s.days.add(e.date);s.entries++});s.dayCount=s.days.size;s.hours=s.n+s.wk+s.sab+s.dom;return s}
+const sl=s=>`Normal ${fh(s.n)}<br>OT Lun–Biy ${fh(s.wk)}<br>OT Sabado ${fh(s.sab)}<br>OT Linggo ${fh(s.dom)}<br><b>Kabuuan ${fh(s.hours)}</b>`;
+const prevMonth=d=>{const x=new Date(d+'T12:00:00Z');x.setUTCMonth(x.getUTCMonth()-1);return x.toISOString().slice(0,7)};
+const monthName=ym=>{try{return new Intl.DateTimeFormat('tl-PH',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(ym+'-15T12:00:00Z'))}catch(_){return ym}};
+function render(){const td=todayRome(),pm=prevMonth(td);$('today').textContent=DN[dow(td)]+', '+dmy(td);
+const w=sum(S.e.filter(e=>weekStart(e.date)==weekStart(td))),m=sum(S.e.filter(e=>e.date.slice(0,7)==td.slice(0,7))),l=sum(S.e.filter(e=>e.date.slice(0,7)==pm)),sn=showNetto();
 $('nshow').checked=sn;$('nwrap').style.display=sn?'':'none';
 $('we').textContent=(sn?'Lordo ':'')+fe(w.eur);$('wn').textContent=sn?'≈Netto '+fe(w.netto):'';$('wn').style.display=sn?'':'none';$('wl').innerHTML=sl(w);
 $('me').textContent=(sn?'Lordo ':'')+fe(m.eur);$('mn').textContent=sn?'≈Netto '+fe(m.netto):'';$('mn').style.display=sn?'':'none';$('ml').innerHTML=sl(m);
+$('lmlab').textContent='Nakaraang buwan · '+monthName(pm);
+$('lh').textContent=l.entries?fh(l.hours):'0h';
+$('lmeta').textContent=l.entries?`${l.dayCount} araw · ${l.entries} tala`:'Wala pang tala noong nakaraang buwan.';
+$('le').textContent=l.entries?((sn?'Lordo ':'')+fe(l.eur)):'';$('le').style.display=l.entries?'':'none';
+$('ln').textContent=sn&&l.entries?'≈Netto '+fe(l.netto):'';$('ln').style.display=sn&&l.entries?'':'none';
+$('ll').innerHTML=l.entries?sl(l):'';
 const L=$('list');L.innerHTML='';const s=[...S.e].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);if(!s.length)L.innerHTML='<p style="color:#64748b">Wala pang tala.</p>';
 let last='';s.forEach(e=>{const c=calc(e);if(e.date!=last){last=e.date;L.insertAdjacentHTML('beforeend',`<div class="day">${DN[dow(e.date)]}, ${dmy(e.date)} <span class="badge ${c.t}">${TL[c.t]}</span></div>`)}
 const r=document.createElement('div');r.className='ent';const note=document.createElement('div');const meta=document.createElement('div');
